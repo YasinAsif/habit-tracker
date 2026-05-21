@@ -165,6 +165,21 @@ function getWeekStats(weekDates) {
   return checked;
 }
 
+function getTotalChecked() {
+  return Object.values(state.completions).reduce((count, habitMap) => {
+    return count + Object.keys(habitMap).length;
+  }, 0);
+}
+
+function getCompletionRate(weekDates) {
+  const totalCells = state.habits.length * weekDates.length;
+  if (!totalCells) {
+    return 0;
+  }
+
+  return Math.round((getWeekStats(weekDates) / totalCells) * 100);
+}
+
 function createHabitId() {
   return `habit_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -255,6 +270,7 @@ function renderEmptyState() {
 
 function renderGrid(weekDates) {
   const weekStats = getWeekStats(weekDates);
+  const completionRate = getCompletionRate(weekDates);
 
   const headerCells = [
     `
@@ -329,11 +345,14 @@ function renderGrid(weekDates) {
   return `
     <div class="grid-shell">
       <div class="grid-toolbar">
-        <p class="section-label">Weekly grid</p>
-        <p class="muted">${state.habits.length} habit${state.habits.length === 1 ? "" : "s"} · ${weekStats} check${weekStats === 1 ? "" : "s"} logged</p>
+        <div>
+          <p class="section-label">Weekly grid</p>
+          <p class="muted">${state.habits.length} habit${state.habits.length === 1 ? "" : "s"} · ${weekStats} check${weekStats === 1 ? "" : "s"} logged</p>
+        </div>
+        <div class="rate-pill" aria-label="Weekly completion rate">${completionRate}% this week</div>
       </div>
       <div class="grid-scroll" role="region" aria-label="Habit tracker grid" tabindex="0">
-        <div class="tracker-grid" style="grid-template-columns: minmax(14rem, 1.4fr) repeat(${weekDates.length}, minmax(4.75rem, 1fr)); min-width: ${gridMinWidth};">
+        <div class="tracker-grid" style="grid-template-columns: minmax(14rem, 1.35fr) repeat(${weekDates.length}, minmax(4.9rem, 1fr)); min-width: ${gridMinWidth};">
           ${headerCells.join("")}
           ${bodyCells.join("")}
         </div>
@@ -346,15 +365,36 @@ function render() {
   const weekDates = getWeekDates(weekOffset);
   const weekLabel = getWeekLabel(weekDates);
   const todayWeekOffset = 0;
+  const totalChecked = getTotalChecked();
+  const completionRate = getCompletionRate(weekDates);
+  const checkedToday = state.habits.filter((habit) => isChecked(habit.id, toDateKey(todayAtMidnight()))).length;
 
   app.innerHTML = `
     <section class="hero card">
-      <div>
+      <div class="hero-copy">
         <p class="eyebrow">Weekly habit tracker</p>
         <h1>Build streaks one day at a time.</h1>
         <p class="lead">Add a habit, tick the days off in the grid, and keep your progress saved through a full reload.</p>
+        <div class="hero-chips" aria-label="Current progress summary">
+          <div class="summary-chip">
+            <span class="summary-label">Habits</span>
+            <strong>${state.habits.length}</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-label">Checked today</span>
+            <strong>${checkedToday}</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-label">Total logs</span>
+            <strong>${totalChecked}</strong>
+          </div>
+        </div>
       </div>
       <form class="add-form" id="add-form">
+        <div class="add-copy">
+          <p class="section-label">New habit</p>
+          <p class="muted">Keep it short, specific, and repeatable.</p>
+        </div>
         <label class="sr-only" for="habit-name">New habit</label>
         <input id="habit-name" name="habitName" type="text" placeholder="Read 30 min" autocomplete="off" />
         <button type="submit" class="primary-button">Add habit</button>
@@ -373,7 +413,12 @@ function render() {
           <button type="button" class="secondary-button" data-action="next-week">Next week</button>
         </div>
       </div>
-      <p class="muted">Monday starts the week so the grid lines up with the workweek and most planning tools.</p>
+      <div class="nav-footer">
+        <p class="muted">Monday starts the week so the grid lines up with the workweek and most planning tools.</p>
+        <div class="week-meter" aria-hidden="true">
+          <span style="width: ${completionRate}%"></span>
+        </div>
+      </div>
     </section>
 
     <section class="card tracker-card">
