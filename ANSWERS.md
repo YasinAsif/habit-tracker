@@ -2,7 +2,7 @@
 
 ## 1. How to run
 
-Install Node.js if you do not already have it, then run `npm install` and `npm run dev` from the repo root. Vite will print a local URL such as `http://localhost:5173/`; open that in your browser. I did not deploy this app, so there is no public URL to include.
+Install Node.js if you do not already have it, then run `npm install` and `npm run dev` from the repo root. Vite will print a local URL such as `http://localhost:5173/`; open that in your browser. The deployed app is here: https://habit-tracker-khaki-nine.vercel.app/
 
 ## 2. Stack & design choices
 

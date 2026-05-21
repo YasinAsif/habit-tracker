@@ -10,4 +10,4 @@ A beginner-friendly weekly habit tracker with streaks, inline rename/delete, and
 
 ## Deployed URL
 
-Not deployed yet.
+https://habit-tracker-khaki-nine.vercel.app/
