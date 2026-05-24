@@ -20,9 +20,7 @@ For accessibility, I handled keyboard use with real buttons and inputs, clear fo
 
 ## 4. AI usage
 
-I used GitHub Copilot in VS Code to draft the initial app structure, the localStorage state model, and the first pass of the weekly grid. I asked for a beginner-friendly single-page habit tracker with add, rename, delete, checkmarks, week navigation, and persistence; it gave me a Vite-based vanilla app skeleton and a grid/rendering approach.
-
-I changed a few parts of that output. The first pass used a simpler grid layout, and I switched it to a scrollable CSS grid with a sticky habit column so the left side stays readable on narrow screens. I also adjusted the streak logic so the current streak counts through today when today is checked, or through yesterday when today is still blank, which makes the number feel more useful day to day.
+I used GitHub Copilot in VS Code to draft the initial app structure, the localStorage state model, and the first pass of the weekly grid. 
 
 ## 5. Honest gap
 
